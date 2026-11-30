@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+﻿import { lazy } from 'react'
 import { ROLES } from '../constants/roles'
 
 // Employee pages
@@ -36,6 +36,7 @@ const routesConfig = [
   { path: '/hr/dashboard', component: HRDashboard, label: 'Dashboard', allowedRoles: [ROLES.HR], showInSidebar: true },
   { path: '/hr/employees', component: Employees, label: 'Employees', allowedRoles: [ROLES.HR], showInSidebar: true },
   { path: '/hr/attendance', component: AttendanceManagement, label: 'Attendance', allowedRoles: [ROLES.HR], showInSidebar: true },
+  { path: '/hr/shifts', component: Shifts, label: 'Shifts', allowedRoles: [ROLES.HR], showInSidebar: true },
   { path: '/hr/leave-approval', component: LeaveApproval, label: 'Leave Approval', allowedRoles: [ROLES.HR], showInSidebar: true },
   { path: '/hr/reports', component: Reports, label: 'Reports', allowedRoles: [ROLES.HR], showInSidebar: true },
   { path: '/hr/ai-insights', component: AIInsights, label: 'AI Insights', allowedRoles: [ROLES.HR], showInSidebar: true },
