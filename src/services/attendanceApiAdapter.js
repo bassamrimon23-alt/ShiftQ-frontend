@@ -65,6 +65,20 @@ function toAttendanceError(e) {
 
 /* ---------- mapping ---------- */
 
+// The API shift is { name, startTime, endTime, gracePeriodMinutes }. It has no break length
+// yet, so that one value stays local until the Backend sends it.
+let currentShift = SHIFT
+
+function mapShift(s) {
+  return {
+    name: s.name,
+    start: s.startTime,
+    end: s.endTime,
+    breakMinutes: SHIFT.breakMinutes,
+    graceMinutes: s.gracePeriodMinutes ?? SHIFT.graceMinutes,
+  }
+}
+
 function mapRecord(r) {
   const checkInAt = r.checkInTime ?? null
   const checkOutAt = r.checkOutTime ?? null
@@ -77,7 +91,7 @@ function mapRecord(r) {
   let earlyExit = false
   if (checkOutAt) {
     const out = new Date(checkOutAt)
-    const [h, m] = SHIFT.end.split(':').map(Number)
+    const [h, m] = currentShift.end.split(':').map(Number)
     const end = new Date(out)
     end.setHours(h, m, 0, 0)
     earlyExit = out < end
@@ -161,10 +175,16 @@ function seedDemoHistory() {
 
 /* ---------- API used by the screens ---------- */
 
-export async function getToday() {
+// GET /attendance/today returns { shift, record }: today's record and the employee's shift.
+export async function getTodayOverview() {
   await ensureSession()
-  const { record } = await api.getToday()
-  return record ? mapRecord(record) : null
+  const { record, shift } = await api.getToday()
+  if (shift) currentShift = mapShift(shift)
+  return { today: record ? mapRecord(record) : null, shift: currentShift }
+}
+
+export async function getToday(userId) {
+  return (await getTodayOverview(userId)).today
 }
 
 export async function getHistory(userId, { month = '', status = '' } = {}) {

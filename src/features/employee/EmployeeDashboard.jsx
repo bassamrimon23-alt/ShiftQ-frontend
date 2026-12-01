@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
-import { getUpcomingShifts, SHIFT } from '../../services/attendanceService'
+import { getUpcomingShifts } from '../../services/attendanceService'
 import { useAttendanceData } from './useAttendanceData'
 import { useNow } from './useNow'
 import { formatShiftDay, greeting } from './format'
@@ -9,10 +9,14 @@ import './components/employee.css'
 
 function EmployeeDashboard() {
   const { user } = useAuth()
-  const { loading, today, history, summary } = useAttendanceData(user.id)
+  const { loading, today, shift, history, summary } = useAttendanceData(user.id)
   const now = useNow(60000)
   const date = new Date(now)
 
+  const timeZone =
+    new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' })
+      .formatToParts(date)
+      .find((p) => p.type === 'timeZoneName')?.value ?? ''
   const firstName = user.name.split(' ')[0]
   const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
   const upcoming = getUpcomingShifts(3)
@@ -36,7 +40,7 @@ function EmployeeDashboard() {
       </div>
 
       <div className="emp-grid-2">
-        <AttendanceStatusCard today={today} loading={loading} now={now} />
+        <AttendanceStatusCard today={today} shift={shift} loading={loading} now={now} />
 
         {/* Recognition: demo content until the Rewards module provides real data. */}
         <section className="emp-card" aria-label="Recognition">
@@ -82,7 +86,7 @@ function EmployeeDashboard() {
       <div className="emp-grid-2">
         <section className="emp-card" aria-label="Upcoming schedule">
           <h2>Upcoming schedule</h2>
-          <p className="emp-card-sub">Your next three shifts · {SHIFT.name}</p>
+          <p className="emp-card-sub">Your next three shifts · all times {timeZone}</p>
           <div className="emp-table-wrap">
             <table className="emp-schedule">
               <thead>

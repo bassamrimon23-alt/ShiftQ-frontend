@@ -17,12 +17,14 @@ export {
   DEMO_QR_TOKEN,
   OFFICE,
   SHIFT,
+  distanceMeters,
   getDeviceId,
   getUpcomingShifts,
   toDateKey,
 } from './attendanceMock'
 
 export const getToday = impl.getToday
+export const getTodayOverview = impl.getTodayOverview // { today, shift }
 export const getHistory = impl.getHistory
 export const getSummary = impl.getSummary
 export const checkIn = impl.checkIn
