@@ -1,4 +1,4 @@
-import { useAuth } from '../hooks/useAuth'
+﻿import { useAuth } from '../hooks/useAuth'
 import { ROLE_LABELS } from '../constants/roles'
 
 function Topbar({ onMenuClick }) {
@@ -10,6 +10,13 @@ function Topbar({ onMenuClick }) {
     month: 'long',
     year: 'numeric',
   })
+
+  const initials = user.name
+    .split(' ')
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
 
   return (
     <header className="topbar">
@@ -24,6 +31,8 @@ function Topbar({ onMenuClick }) {
       </div>
 
       <div className="topbar-user">
+        <input className="topbar-search" placeholder="⌕ Search anything..." />
+        <span className="topbar-avatar">{initials}</span>
         <span>{user.name}</span>
         <span className="role-badge">{ROLE_LABELS[user.role]}</span>
         <button className="btn" onClick={logout}>Logout</button>

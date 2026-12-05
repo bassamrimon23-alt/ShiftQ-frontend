@@ -60,7 +60,7 @@ function EmployeeDashboard() {
         <StatCard title="Today" value={today ? today.status : "not checked in"} />
       </div>
 
-      <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginBottom: 24 }}>
+      <div style={{ background: "#fff", border: "1px solid #e4e8ec", borderRadius: 16, padding: 20, marginBottom: 24 }}>
         <h3>Today's Shift</h3>
         {shift ? (
           <p>{shift.name}: {shift.start} - {shift.end}</p>
@@ -70,7 +70,7 @@ function EmployeeDashboard() {
         <p>
           Check-in: {today?.checkIn || "--"} | Check-out: {today?.checkOut || "--"}
         </p>
-        <button onClick={handleCheckIn} disabled={!!today?.checkIn}>Check In</button>{" "}
+        <button className="btn-primary" onClick={handleCheckIn} disabled={!!today?.checkIn}>Check In</button>{" "}
         <button onClick={handleCheckOut} disabled={!today?.checkIn || !!today?.checkOut}>Check Out</button>
       </div>
 

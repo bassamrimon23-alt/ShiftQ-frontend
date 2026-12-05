@@ -109,7 +109,7 @@ function Shifts() {
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h2>Shifts</h2>
-        <button onClick={openAdd}>+ Add Shift</button>
+        <button className="btn-primary" onClick={openAdd}>+ Add Shift</button>
       </div>
 
       <div style={{ marginTop: 16 }}>
@@ -134,7 +134,7 @@ function Shifts() {
                 </label>
               ))}
             </div>
-            <button onClick={handleSave}>Save</button>{" "}
+            <button className="btn-primary" onClick={handleSave}>Save</button>{" "}
             <button onClick={() => setForm(null)}>Cancel</button>
           </div>
         )}
@@ -151,7 +151,7 @@ function Shifts() {
                 </label>
               ))}
             </div>
-            <button onClick={handleAssign}>Save</button>{" "}
+            <button className="btn-primary" onClick={handleAssign}>Save</button>{" "}
             <button onClick={() => setAssignShift(null)}>Cancel</button>
           </div>
         )}

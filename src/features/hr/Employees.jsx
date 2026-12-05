@@ -96,7 +96,7 @@ function Employees() {
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h2>Employees</h2>
-        <button onClick={openAdd}>+ Add Employee</button>
+        <button className="btn-primary" onClick={openAdd}>+ Add Employee</button>
       </div>
 
       <div style={{ display: "flex", gap: 12, margin: "16px 0" }}>
@@ -137,7 +137,7 @@ function Employees() {
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>
-            <button onClick={handleSave}>Save</button>{" "}
+            <button className="btn-primary" onClick={handleSave}>Save</button>{" "}
             <button onClick={() => setForm(null)}>Cancel</button>
           </div>
         )}

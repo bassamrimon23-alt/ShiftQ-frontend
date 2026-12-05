@@ -65,7 +65,7 @@ function HRDashboard() {
       label: "Actions",
       render: (r) => (
         <>
-          <button onClick={() => handleDecision(r.id, "approved")}>Approve</button>{" "}
+          <button className="btn-primary" onClick={() => handleDecision(r.id, "approved")}>Approve</button>{" "}
           <button onClick={() => handleDecision(r.id, "rejected")}>Reject</button>
         </>
       ),
@@ -73,9 +73,9 @@ function HRDashboard() {
   ];
 
   const bars = [
-    { label: "Present", value: present, color: "#16a34a" },
-    { label: "Late", value: late, color: "#d97706" },
-    { label: "Absent", value: absent, color: "#dc2626" },
+    { label: "Present", value: present, color: "#007ba7" },
+    { label: "Late", value: late, color: "#e8a838" },
+    { label: "Absent", value: absent, color: "#c9ced3" },
   ];
 
   return (
@@ -90,7 +90,7 @@ function HRDashboard() {
         <StatCard title="Pending Leaves" value={pending.length} />
       </div>
 
-      <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginBottom: 24 }}>
+      <div style={{ background: "#fff", border: "1px solid #e4e8ec", borderRadius: 16, padding: 20, marginBottom: 24 }}>
         <h3>Today's Attendance</h3>
         {bars.map((b) => (
           <div key={b.label} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
