@@ -1,84 +1,136 @@
-﻿import { useEffect, useState } from "react";
-import { useAuth } from "../../hooks/useAuth";
-import { employeeService } from "../../services/employeeService";
-import { shiftService } from "../../services/shiftService";
-import { attendanceService } from "../../services/attendanceService";
-import { leaveService } from "../../services/leaveService";
-import StatCard from "../../components/StatCard";
-import StatusBadge from "../../components/StatusBadge";
-import DataTable from "../../components/DataTable";
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
+import { getUpcomingShifts, SHIFT } from '../../services/attendanceService'
+import { useAttendanceData } from './useAttendanceData'
+import { useNow } from './useNow'
+import { formatShiftDay, greeting } from './format'
+import AttendanceStatusCard from './components/AttendanceStatusCard'
+import './components/employee.css'
 
 function EmployeeDashboard() {
-  const { user } = useAuth();
-  const [emp, setEmp] = useState(null);
-  const [shift, setShift] = useState(null);
-  const [today, setToday] = useState(null);
-  const [leaves, setLeaves] = useState([]);
+  const { user } = useAuth()
+  const { loading, today, history, summary } = useAttendanceData(user.id)
+  const now = useNow(60000)
+  const date = new Date(now)
 
-  useEffect(() => {
-    async function load() {
-      const all = await employeeService.getAll();
-      const me =
-        all.find((e) => e.email === user?.email || e.name === user?.name) || all[0];
-      const [shifts, att, myLeaves] = await Promise.all([
-        shiftService.getAll(),
-        attendanceService.getTodayByEmployee(me.id),
-        leaveService.getByEmployee(me.id),
-      ]);
-      setEmp(me);
-      setShift(shifts.find((s) => s.id === me.shiftId));
-      setToday(att);
-      setLeaves(myLeaves);
-    }
-    load();
-  }, [user]);
-
-  async function handleCheckIn() {
-    setToday(await attendanceService.checkIn(emp.id));
-  }
-
-  async function handleCheckOut() {
-    setToday(await attendanceService.checkOut(emp.id));
-  }
-
-  if (!emp) return <p>Loading...</p>;
-
-  const leaveColumns = [
-    { key: "type", label: "Type" },
-    { key: "from", label: "From" },
-    { key: "to", label: "To" },
-    { key: "status", label: "Status", render: (r) => <StatusBadge status={r.status} /> },
-  ];
+  const firstName = user.name.split(' ')[0]
+  const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
+  const upcoming = getUpcomingShifts(3)
+  const next = upcoming[0]
+  const missing = history.find((r) => r.status === 'missing_checkout')
+  const onTimePct =
+    summary && summary.present > 0
+      ? Math.round(((summary.present - summary.late) / summary.present) * 100)
+      : null
 
   return (
-    <div>
-      <h2>Welcome, {emp.name}</h2>
-
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", margin: "16px 0" }}>
-        <StatCard title="Points" value={emp.points} />
-        <StatCard title="Leave Balance" value={`${emp.leaveBalance} days`} />
-        <StatCard title="Today" value={today ? today.status : "not checked in"} />
-      </div>
-
-      <div style={{ background: "#fff", border: "1px solid #e4e8ec", borderRadius: 16, padding: 20, marginBottom: 24 }}>
-        <h3>Today's Shift</h3>
-        {shift ? (
-          <p>{shift.name}: {shift.start} - {shift.end}</p>
-        ) : (
-          <p>No shift assigned</p>
-        )}
-        <p>
-          Check-in: {today?.checkIn || "--"} | Check-out: {today?.checkOut || "--"}
+    <div className="emp-page">
+      <div>
+        <p className="emp-eyebrow emp-eyebrow-blue">Employee workspace</p>
+        <h1 className="emp-title emp-title-xl">
+          {greeting(date)}, {firstName}
+        </h1>
+        <p className="emp-subtitle">
+          A little clarity for the day ahead. Here&apos;s your {weekday} at a glance.
         </p>
-        <button className="btn-primary" onClick={handleCheckIn} disabled={!!today?.checkIn}>Check In</button>{" "}
-        <button onClick={handleCheckOut} disabled={!today?.checkIn || !!today?.checkOut}>Check Out</button>
       </div>
 
-      <h3>My Leave Requests</h3>
-      <DataTable columns={leaveColumns} data={leaves} emptyText="No leave requests" />
+      <div className="emp-grid-2">
+        <AttendanceStatusCard today={today} loading={loading} now={now} />
+
+        {/* Recognition: demo content until the Rewards module provides real data. */}
+        <section className="emp-card" aria-label="Recognition">
+          <h2>A small win, well earned</h2>
+          <p className="emp-card-sub">RECOGNITION</p>
+          <span className="emp-pill">Team helper</span>
+          <p className="emp-quote">“Thanks for making our launch week feel effortless.”</p>
+          <p className="emp-from">From Sara Kim · Product · 16 Oct</p>
+          <Link to="/employee/rewards" className="btn">
+            View rewards
+          </Link>
+        </section>
+      </div>
+
+      {/* Leave and reward values are demo data; "This month" and "Next shift" come from attendance. */}
+      <section className="emp-card emp-strip" aria-label="Summary">
+        <div>
+          <p className="emp-strip-label">Annual leave</p>
+          <p className="emp-strip-value">8 days</p>
+          <p className="emp-strip-caption">2 days pending approval</p>
+        </div>
+        <div>
+          <p className="emp-strip-label">Reward balance</p>
+          <p className="emp-strip-value">120 pts</p>
+          <p className="emp-strip-caption emp-green">+20 earned this month</p>
+        </div>
+        <div>
+          <p className="emp-strip-label">This month</p>
+          <p className="emp-strip-value">{onTimePct == null ? '—' : `${onTimePct}%`}</p>
+          <p className="emp-strip-caption">On-time attendance</p>
+        </div>
+        <div>
+          <p className="emp-strip-label">Next shift</p>
+          <p className="emp-strip-value">
+            {next.day.toLocaleDateString('en-GB', { weekday: 'short' })}, {next.day.getDate()}
+          </p>
+          <p className="emp-strip-caption">
+            {next.start} – {next.end} · {next.location}
+          </p>
+        </div>
+      </section>
+
+      <div className="emp-grid-2">
+        <section className="emp-card" aria-label="Upcoming schedule">
+          <h2>Upcoming schedule</h2>
+          <p className="emp-card-sub">Your next three shifts · {SHIFT.name}</p>
+          <div className="emp-table-wrap">
+            <table className="emp-schedule">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Shift</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {upcoming.map((s) => (
+                  <tr key={s.date}>
+                    <td>{formatShiftDay(s.day)}</td>
+                    <td>
+                      {s.start} – {s.end}
+                    </td>
+                    <td>{s.location}</td>
+                    <td>{s.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="emp-schedule-foot">{upcoming.length} upcoming shifts</p>
+        </section>
+
+        <section className="emp-card" aria-label="Team announcements">
+          <h2>Team announcements</h2>
+          <p className="emp-card-sub">From your People team</p>
+          <div className="emp-announce" style={{ marginTop: 16 }}>
+            <h3>Benefits drop-in this Wednesday</h3>
+            <p>Join Maya at 12:30 in the lounge or online to ask your benefits questions.</p>
+            <p className="emp-announce-meta">People team</p>
+          </div>
+          {missing && (
+            <div className="emp-announce emp-announce-warn">
+              <h3>Correction needed</h3>
+              <p>
+                Your check-out on {formatShiftDay(new Date(`${missing.date}T00:00:00`))} is
+                missing. Request a correction from Attendance so HR can review it.
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
-  );
+  )
 }
 
-export { EmployeeDashboard };
-export default EmployeeDashboard;
+export default EmployeeDashboard
