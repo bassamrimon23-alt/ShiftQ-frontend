@@ -16,7 +16,7 @@ const Reports = lazy(() => import('../features/hr/Reports'))
 const AIInsights = lazy(() => import('../features/hr/AIInsights'))
 
 // Admin pages
-const AdminDashboard = lazy(() => import('../features/admin/AdminDashboard'))
+const AdminDashboard = lazy(() => import('../features/admin/OwnerDashboard'))
 const Branches = lazy(() => import('../features/admin/Branches'))
 const Departments = lazy(() => import('../features/admin/Departments'))
 const Shifts = lazy(() => import('../features/admin/Shifts'))
