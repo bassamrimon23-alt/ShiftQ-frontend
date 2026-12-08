@@ -10,3 +10,7 @@
 export function getDepartments() {
   return new Promise((resolve) => setTimeout(() => resolve(departments), 150));
 }
+
+export function addDepartment(data) {
+  return Promise.resolve({ id: Date.now(), employees: 0, status: 'Active', ...data });
+}

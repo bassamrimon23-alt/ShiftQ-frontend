@@ -13,3 +13,7 @@
 export function getBranches() {
   return new Promise((resolve) => setTimeout(() => resolve(branches), 150));
 }
+
+export function addBranch(data) {
+  return Promise.resolve({ id: Date.now(), employees: 0, departments: 0, status: 'Active', ...data });
+}
