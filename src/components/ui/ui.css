@@ -28,3 +28,9 @@
 .record-row { padding: 12px 0; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
 
 .card .ui-panel-title { font-size: 14px; font-weight: 700; margin: 0 0 4px; color: var(--text); }
+
+.bar-chart { display: flex; align-items: flex-end; gap: 18px; height: 150px; padding-top: 8px; border-bottom: 1px solid var(--border); }
+.bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.bar { width: 22px; background: var(--primary); border-radius: 6px 6px 0 0; }
+.bar-label { position: relative; top: 22px; font-size: 10px; color: var(--muted); height: 0; }
+.chart-wrap { padding-bottom: 28px; }
