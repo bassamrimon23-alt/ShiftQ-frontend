@@ -3,29 +3,14 @@ import {
   checkIn,
   checkOut,
   DEMO_QR_TOKEN,
+  distanceMeters,
   getDeviceId,
   OFFICE,
 } from '../../../services/attendanceService'
+import { formatClock, formatDistance } from '../format'
+import { GPS_UNSUPPORTED, geolocationError, lowAccuracy, NO_INTERNET, submitError } from './gpsMessages'
 import { statusLabel } from './statusMeta'
 import './employee.css'
-
-const ERROR_TEXT = {
-  no_location: 'Please detect your location first.',
-  low_accuracy: 'Location accuracy is too low. Please retry.',
-  outside_area: (e) =>
-    e.distanceM != null
-      ? `You are outside the allowed work area (${e.distanceM} m from ${OFFICE.name}).`
-      : 'You are outside the allowed work area.',
-  invalid_qr: 'The QR code is invalid or expired. Please scan a new one.',
-  duplicate: 'You already checked in today.',
-  no_active_checkin: 'There is no active check-in to check out from.',
-}
-
-function errorMessage(err) {
-  const entry = ERROR_TEXT[err.code]
-  if (typeof entry === 'function') return entry(err)
-  return entry ?? err.message ?? 'Something went wrong. Please try again.'
-}
 
 // Check-in / check-out dialog: location + QR are verified by the (mock) Verification Service.
 function CheckPanel({ userId, action, onClose, onSuccess }) {
@@ -33,10 +18,16 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
   const [locating, setLocating] = useState(false)
   const [qrToken, setQrToken] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(null) // { title, hint, retry, retryWith }
   const dialogRef = useRef(null)
 
   const actionLabel = action === 'check-in' ? 'Check in' : 'Check out'
+
+  // Distance from the office, once we have an accepted location.
+  const distanceM = location
+    ? Math.round(distanceMeters(location.latitude, location.longitude, OFFICE.latitude, OFFICE.longitude))
+    : null
+  const inside = distanceM != null && distanceM <= OFFICE.radiusM
 
   useEffect(() => {
     dialogRef.current?.focus()
@@ -50,28 +41,39 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  // A reading is accepted only if the GPS accuracy is good enough ("Location accuracy is low. Please retry.").
+  const acceptReading = (reading) => {
+    if (reading.accuracy > OFFICE.maxAccuracyM) {
+      setLocation(null)
+      setError({ ...lowAccuracy(reading.accuracy), retryWith: 'detect' })
+      return
+    }
+    setLocation(reading)
+  }
+
   const detectLocation = () => {
     setError(null)
+    setLocation(null)
     if (!navigator.geolocation) {
-      setError('Location is not supported on this device.')
+      setError(GPS_UNSUPPORTED)
       return
     }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLocation({
+        setLocating(false)
+        acceptReading({
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
           accuracy: Math.round(pos.coords.accuracy),
           source: 'gps',
         })
-        setLocating(false)
       },
-      () => {
+      (err) => {
         setLocating(false)
-        setError('Could not get your location. Allow location access or use the demo location.')
+        setError({ ...geolocationError(err), retryWith: 'detect' })
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     )
   }
 
@@ -86,8 +88,12 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
   }
 
   const submit = async (event) => {
-    event.preventDefault()
+    event?.preventDefault()
     setError(null)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setError({ ...NO_INTERNET, retryWith: 'submit' })
+      return
+    }
     setBusy(true)
     try {
       const run = action === 'check-in' ? checkIn : checkOut
@@ -98,16 +104,20 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
         accuracy: location?.accuracy,
         qrToken,
       })
+      const near = `${formatDistance(distanceM)} from ${OFFICE.name}`
       await onSuccess(
         action === 'check-in'
-          ? `Checked in successfully (${statusLabel(record.status).toLowerCase()}).`
-          : 'Checked out successfully. See you tomorrow!'
+          ? `Checked in at ${formatClock(record.checkInAt)} · ${statusLabel(record.status)} · ${near}.`
+          : `Checked out at ${formatClock(record.checkOutAt)} · ${near}. See you tomorrow!`
       )
     } catch (err) {
-      setError(errorMessage(err))
+      const message = submitError(err, distanceM)
+      setError({ ...message, retryWith: message.retry ? 'submit' : null })
       setBusy(false)
     }
   }
+
+  const retry = () => (error?.retryWith === 'detect' ? detectLocation() : submit())
 
   return (
     <div className="emp-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -130,7 +140,7 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
           <div className="emp-step">
             <div className="emp-step-title">
               <span className="emp-step-num">1</span> Location
-              {location && <span className="emp-ok">✓</span>}
+              {inside && <span className="emp-ok">✓</span>}
             </div>
             <div className="emp-row">
               <button type="button" className="btn" onClick={detectLocation} disabled={locating || busy}>
@@ -141,9 +151,13 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
               </button>
             </div>
             {location && (
-              <p className="emp-muted emp-small">
-                {location.source === 'demo' ? 'Demo location' : 'GPS'} · accuracy ±
-                {location.accuracy} m
+              <p className={`emp-alert ${inside ? 'emp-alert-success' : 'emp-alert-warn'}`} role="status">
+                {inside
+                  ? `Location ready · ${formatDistance(distanceM)} from ${OFFICE.name}`
+                  : `You are ${formatDistance(distanceM)} from ${OFFICE.name}. Move within ${OFFICE.radiusM} m to ${action === 'check-in' ? 'check in' : 'check out'}.`}
+                <span className="emp-alert-meta">
+                  {location.source === 'demo' ? 'Demo location' : 'GPS'} · accuracy ±{location.accuracy} m
+                </span>
               </p>
             )}
           </div>
@@ -169,12 +183,18 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
           </div>
 
           {error && (
-            <p className="emp-alert emp-alert-error" role="alert">
-              {error}
-            </p>
+            <div className="emp-alert emp-alert-error" role="alert">
+              <strong>{error.title}</strong>
+              {error.hint && <span className="emp-alert-meta">{error.hint}</span>}
+              {error.retryWith && (
+                <button type="button" className="emp-link emp-alert-retry" onClick={retry} disabled={busy || locating}>
+                  Try again
+                </button>
+              )}
+            </div>
           )}
 
-          <button type="submit" className="emp-btn-brand" disabled={busy || !location || !qrToken}>
+          <button type="submit" className="emp-btn-brand" disabled={busy || !inside || !qrToken}>
             {busy ? 'Verifying...' : actionLabel}
           </button>
         </form>

@@ -57,7 +57,7 @@ const atTime = (date, hhmm) => {
 const minutesBetween = (a, b) =>
   Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000))
 
-function distanceMeters(lat1, lon1, lat2, lon2) {
+export function distanceMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000
   const rad = (x) => (x * Math.PI) / 180
   const dLat = rad(lat2 - lat1)
@@ -188,6 +188,11 @@ export async function getToday(userId) {
   await delay(250)
   const key = toDateKey(new Date())
   return load(userId).find((r) => r.date === key) ?? null
+}
+
+// Today's record together with the employee's shift (same shape as the API adapter).
+export async function getTodayOverview(userId) {
+  return { today: await getToday(userId), shift: { ...SHIFT } }
 }
 
 export async function getHistory(userId, { month = '', status = '' } = {}) {
