@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom'
-import { OFFICE, SHIFT } from '../../../services/attendanceService'
-import { formatClock, formatHM, formatLongDay } from '../format'
+import { OFFICE } from '../../../services/attendanceService'
+import { formatClock, formatDistance, formatHM, formatLongDay } from '../format'
+import { useOfficeDistance } from '../useOfficeDistance'
 import StatusBadge from './StatusBadge'
 import { statusLabel } from './statusMeta'
 import './employee.css'
 
 // "Your workday" hero card of the Employee Dashboard: today's shift and attendance status.
-function AttendanceStatusCard({ today, loading, now }) {
+function AttendanceStatusCard({ today, shift, loading, now }) {
   const checkedIn = Boolean(today?.checkInAt)
   const checkedOut = Boolean(today?.checkOutAt)
+  const distance = useOfficeDistance()
 
   const title = checkedOut
     ? 'Your workday is complete'
@@ -35,7 +37,7 @@ function AttendanceStatusCard({ today, loading, now }) {
         <>
           <div className="emp-hero-time">
             <span>
-              {SHIFT.start} – {SHIFT.end}
+              {shift.start} – {shift.end}
             </span>
             {checkedIn ? (
               <StatusBadge status={today.status} />
@@ -44,10 +46,36 @@ function AttendanceStatusCard({ today, loading, now }) {
             )}
           </div>
           <p className="emp-hero-line">
-            {SHIFT.name} · {SHIFT.breakMinutes} min unpaid break
+            {shift.name} · {shift.breakMinutes} min unpaid break
           </p>
           <p className="emp-hero-line">{OFFICE.name} · Operations</p>
-          <p className={checkedIn ? 'emp-green' : 'emp-muted'}>{detail}</p>
+          {checkedIn ? (
+            <p className="emp-green">{detail}</p>
+          ) : distance.status === 'ready' && distance.insideOffice ? (
+            <p className="emp-green">
+              Location ready · {formatDistance(distance.meters)} from {OFFICE.name}
+            </p>
+          ) : distance.status === 'ready' ? (
+            <p className="emp-note">
+              You are {formatDistance(distance.meters)} from {OFFICE.name}. Move closer to check in.
+            </p>
+          ) : (
+            <p className="emp-muted">
+              {distance.status === 'loading'
+                ? 'Checking your location...'
+                : distance.status === 'denied'
+                  ? 'Location is blocked. Allow location access in your browser to see your distance.'
+                  : detail}
+              {distance.status === 'idle' && (
+                <>
+                  {' '}
+                  <button type="button" className="emp-link" onClick={distance.request}>
+                    Check my distance
+                  </button>
+                </>
+              )}
+            </p>
+          )}
           {today?.earlyExit && (
             <p className="emp-note">
               You checked out before the shift ended. This is marked as an early exit for your
