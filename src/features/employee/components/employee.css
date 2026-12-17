@@ -29,7 +29,9 @@
 .emp-btn-brand:hover { filter: brightness(0.95); }
 .emp-btn-brand:focus-visible { outline: 3px solid rgba(0, 123, 167, 0.35); outline-offset: 2px; }
 .emp-btn-brand:disabled { opacity: 0.55; cursor: not-allowed; }
-.emp-head .emp-btn-brand { min-width: 220px; }
+/* Check in / Check out button sits on its own row, right-aligned, under the page title. */
+.emp-action-row { display: flex; justify-content: flex-end; }
+.emp-action-row .emp-btn-brand { min-width: 220px; }
 
 /* ---------- cards + grids ---------- */
 .emp-card {
@@ -48,6 +50,7 @@
 
 .emp-muted { color: var(--muted); font-size: 14px; }
 .emp-small { font-size: 12px; }
+.emp-link { padding: 0; border: none; background: none; color: var(--brand); font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .emp-green { color: #067647; font-size: 14px; }
 .emp-grow { flex: 1; min-width: 160px; }
 .emp-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -101,8 +104,6 @@
 }
 .emp-record:last-child { border-bottom: none; }
 .emp-record-text { font-size: 14px; color: #3d4a5f; }
-.emp-record-end { display: flex; align-items: center; gap: 8px; }
-.emp-correction { font-size: 12px; font-weight: 600; color: #93510a; }
 .emp-more { margin-top: 12px; }
 
 .emp-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
@@ -111,7 +112,6 @@
 .emp-badge-red { background: #fdecea; color: #b42318; }
 .emp-badge-blue { background: #e3f1f7; color: var(--brand); }
 .emp-badge-gray { background: #eef1f6; color: var(--muted); }
-.emp-tag { padding: 1px 8px; border-radius: 999px; background: #fdf0d5; color: #93510a; font-size: 11px; font-weight: 600; }
 
 /* ---------- dashboard hero ---------- */
 .emp-hero { background: #eaf0fe; border-color: #c9d8f6; }
@@ -188,10 +188,74 @@
 @media (max-width: 767px) {
   .emp-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .emp-page .emp-title-xl { font-size: 34px; }
-  .emp-head .emp-btn-brand { width: 100%; }
+  .emp-action-row .emp-btn-brand { width: 100%; }
   .emp-hero-time > span:first-child, .emp-strip-value { font-size: 32px; }
   .emp-card { padding: 20px; }
 }
 @media (max-width: 479px) {
   .emp-grid-stats, .emp-strip { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- points & rewards ---------- */
+.emp-chip-red { background: #fdecea; color: #b42318; }
+.emp-chip-dark { background: #e5e7eb; color: #111827; }
+.emp-badge-gray { background: #eef1f6; color: var(--muted); }
+.emp-btn-sm { min-height: 40px; padding: 8px 18px; font-size: 14px; }
+.emp-btn-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-width: 200px; }
+
+.emp-progress { height: 10px; border-radius: 999px; background: #eceff3; overflow: hidden; }
+.emp-progress-fill { height: 100%; border-radius: 999px; background: var(--brand, #007ba7); transition: width 0.3s ease; }
+.emp-progress-green { background: #21815a; }
+.emp-progress-pink { background: #ff2d95; }
+.emp-progress-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; font-size: 14px; }
+
+.emp-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+.emp-facts dt { font-size: 12px; color: var(--muted); }
+.emp-facts dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; color: #0f172a; }
+
+.emp-rules { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.emp-rules summary { cursor: pointer; font-weight: 600; color: var(--brand, #007ba7); }
+.emp-rules ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+
+.emp-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #21815a; }
+.emp-dot-red { background: #d92d20; }
+.emp-dot-black { background: #111827; }
+
+.emp-streak-numbers { display: flex; gap: 40px; margin-bottom: 16px; }
+.emp-streak-big { font-size: 40px; line-height: 1.1; font-weight: 700; color: #0f172a; }
+.emp-streak-best { color: var(--muted); }
+.emp-streak-days { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.emp-streak-days li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; padding: 6px 4px; border-radius: 10px; font-size: 14px; font-weight: 700; }
+.emp-streak-days .is-ok { background: #e7f6ec; color: #067647; }
+.emp-streak-days .is-miss { background: #fdecea; color: #b42318; }
+.emp-streak-date { font-size: 10px; font-weight: 500; white-space: nowrap; }
+
+.emp-catalog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.emp-reward { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+.emp-reward.is-ready { border-color: #21815a; }
+.emp-reward-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.emp-reward h3 { font-size: 16px; font-weight: 600; color: #0f172a; }
+.emp-reward-cost { font-size: 22px; font-weight: 700; color: #0f172a; }
+.emp-reward-foot { margin-top: auto; padding-top: 6px; }
+
+.emp-record-split { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.emp-points { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.emp-points-green { color: #067647; }
+.emp-points-red { color: #b42318; }
+.emp-points-black { color: #111827; }
+.emp-points-spent { color: var(--muted); }
+
+@media (max-width: 1023px) {
+  .emp-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .emp-catalog { grid-template-columns: minmax(0, 1fr); }
+  .emp-btn-link { width: 100%; }
+}
+
+/* GPS messages */
+.emp-alert-warn { background: #fdf0d5; color: #93510a; }
+.emp-alert-meta { display: block; margin-top: 2px; font-size: 12px; opacity: 0.9; }
+.emp-alert-retry { display: block; margin-top: 6px; color: inherit; }
+.emp-grid-equal { align-items: stretch; }
+.emp-grid-equal .emp-card { min-height: 220px; }

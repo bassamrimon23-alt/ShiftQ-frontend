@@ -13,3 +13,12 @@ export const STATUS_OPTIONS = Object.entries(STATUS_META)
   .map(([value, { label }]) => ({ value, label }))
 
 export const statusLabel = (status) => (STATUS_META[status] ?? STATUS_META.not_checked_in).label
+
+// Wording used in the Records list (Figma): Present / Late / Missing.
+const RECORD_TEXT = {
+  early: 'Present',
+  on_time: 'Present',
+  late: 'Late',
+  missing_checkout: 'Missing',
+}
+export const recordStatusText = (status) => RECORD_TEXT[status] ?? statusLabel(status)

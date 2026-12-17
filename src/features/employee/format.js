@@ -18,6 +18,11 @@ export function formatHM(minutes) {
   return `${pad(Math.floor(minutes / 60))}h ${pad(minutes % 60)}m`
 }
 
+// 42 m, 1.3 km
+export function formatDistance(meters) {
+  return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`
+}
+
 // Oct 24
 export function formatShortDate(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number)

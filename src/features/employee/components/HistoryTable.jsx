@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react'
-import { formatClock, formatHM, formatShortDate } from '../format'
-import StatusBadge from './StatusBadge'
-import { STATUS_OPTIONS } from './statusMeta'
+import { formatClock, formatShortDate } from '../format'
+import { recordStatusText, STATUS_OPTIONS } from './statusMeta'
 import './employee.css'
 
 const PAGE_SIZE = 8
 
+// One plain line per day, like the design:
+//   Oct 24 · 08:57 AM · 05:04 PM · Present
+//   Oct 22 · 08:52 AM · Missing · Correction needed
 function recordText(r) {
   const parts = [formatShortDate(r.date)]
   if (r.checkInAt) parts.push(formatClock(r.checkInAt))
   if (r.checkOutAt) parts.push(formatClock(r.checkOutAt))
-  if (r.workedMinutes) parts.push(formatHM(r.workedMinutes))
+  parts.push(recordStatusText(r.status))
+  if (r.status === 'missing_checkout') parts.push('Correction needed')
   return parts.join(' · ')
 }
 
@@ -67,13 +70,6 @@ function HistoryTable({ history, loading }) {
             {visible.map((r) => (
               <li className="emp-record" key={r.date}>
                 <span className="emp-record-text">{recordText(r)}</span>
-                <span className="emp-record-end">
-                  {r.earlyExit && <span className="emp-tag">Early exit</span>}
-                  {r.status === 'missing_checkout' && (
-                    <span className="emp-correction">Correction needed</span>
-                  )}
-                  <StatusBadge status={r.status} />
-                </span>
               </li>
             ))}
           </ul>
