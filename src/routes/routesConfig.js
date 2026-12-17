@@ -20,6 +20,7 @@ const AdminDashboard = lazy(() => import('../features/admin/OwnerDashboard'))
 const Branches = lazy(() => import('../features/admin/Branches'))
 const Departments = lazy(() => import('../features/admin/Departments'))
 const Shifts = lazy(() => import('../features/admin/Shifts'))
+const AdminReports = lazy(() => import('../features/admin/Reports'))
 
 // Shared page
 const Settings = lazy(() => import('../features/shared/Settings'))
@@ -47,6 +48,7 @@ const routesConfig = [
   { path: '/admin/branches', component: Branches, label: 'Branches', allowedRoles: [ROLES.ADMIN], showInSidebar: true },
   { path: '/admin/departments', component: Departments, label: 'Departments', allowedRoles: [ROLES.ADMIN], showInSidebar: true },
   { path: '/admin/shifts', component: Shifts, label: 'Shifts', allowedRoles: [ROLES.ADMIN], showInSidebar: true },
+  { path: '/admin/reports', component: AdminReports, label: 'Reports', allowedRoles: [ROLES.ADMIN], showInSidebar: true },
   { path: '/admin/settings', component: Settings, label: 'Settings', allowedRoles: [ROLES.ADMIN], showInSidebar: true },
 ]
 

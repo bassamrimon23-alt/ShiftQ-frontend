@@ -4,6 +4,7 @@ import Panel from '../../components/ui/Panel';
 import BarChart from '../../components/ui/BarChart';
 import DonutChart from '../../components/ui/DonutChart';
 import { getHRDashboard } from '../../services/hrDashboardService';
+import { getStoredUser } from '../../services/authService';
 
 export default function HRDashboard() {
   const [d, setD] = useState(null);
@@ -14,13 +15,15 @@ export default function HRDashboard() {
 
   if (!d) return <div className="page">Loading...</div>;
 
+  const firstName = getStoredUser()?.name?.split(' ')[0] ?? d.firstName;
+
   const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   return (
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{`Good morning, ${d.firstName} \u2726`}</h1>
+          <h1 className="page-title">{`Good morning, ${firstName} \u2726`}</h1>
           <p className="page-subtitle">{'Here\u2019s what\u2019s happening with your workforce today.'}</p>
         </div>
         <div className="date-chip">{today}</div>
