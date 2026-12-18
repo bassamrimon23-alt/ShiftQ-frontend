@@ -259,3 +259,4 @@
 .emp-alert-retry { display: block; margin-top: 6px; color: inherit; }
 .emp-grid-equal { align-items: stretch; }
 .emp-grid-equal .emp-card { min-height: 220px; }
+.emp-streak-days .is-neutral { background: #eef1f6; color: var(--muted); }

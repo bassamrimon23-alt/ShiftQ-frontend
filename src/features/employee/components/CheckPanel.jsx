@@ -7,10 +7,18 @@ import {
   getDeviceId,
   OFFICE,
 } from '../../../services/attendanceService'
+import { USE_BACKEND } from '../../../api/backend'
 import { formatClock, formatDistance } from '../format'
 import { GPS_UNSUPPORTED, geolocationError, lowAccuracy, NO_INTERNET, submitError } from './gpsMessages'
 import { statusLabel } from './statusMeta'
 import './employee.css'
+
+// Demo location = the office. With the real backend set the branch coordinates in .env.local
+// (VITE_DEMO_LAT / VITE_DEMO_LNG) so "Use office location" is inside the branch geofence.
+// 0 is a valid coordinate (the branch in the test DB is 0,0), so only fall back when the variable is missing/not a number.
+const envNum = (v, fallback) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback)
+const DEMO_LAT = envNum(import.meta.env.VITE_DEMO_LAT, OFFICE.latitude)
+const DEMO_LNG = envNum(import.meta.env.VITE_DEMO_LNG, OFFICE.longitude)
 
 // Check-in / check-out dialog: location + QR are verified by the (mock) Verification Service.
 function CheckPanel({ userId, action, onClose, onSuccess }) {
@@ -24,10 +32,13 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
   const actionLabel = action === 'check-in' ? 'Check in' : 'Check out'
 
   // Distance from the office, once we have an accepted location.
-  const distanceM = location
-    ? Math.round(distanceMeters(location.latitude, location.longitude, OFFICE.latitude, OFFICE.longitude))
-    : null
-  const inside = distanceM != null && distanceM <= OFFICE.radiusM
+  // With the real backend the SERVER checks the geofence (it knows the branch location) and answers with
+  // the distance, so we only check it here in demo mode.
+  const distanceM =
+    location && !USE_BACKEND
+      ? Math.round(distanceMeters(location.latitude, location.longitude, OFFICE.latitude, OFFICE.longitude))
+      : null
+  const inside = USE_BACKEND ? location != null : distanceM != null && distanceM <= OFFICE.radiusM
 
   useEffect(() => {
     dialogRef.current?.focus()
@@ -43,7 +54,7 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
 
   // A reading is accepted only if the GPS accuracy is good enough ("Location accuracy is low. Please retry.").
   const acceptReading = (reading) => {
-    if (reading.accuracy > OFFICE.maxAccuracyM) {
+    if (!USE_BACKEND && reading.accuracy > OFFICE.maxAccuracyM) {
       setLocation(null)
       setError({ ...lowAccuracy(reading.accuracy), retryWith: 'detect' })
       return
@@ -80,8 +91,8 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
   const useDemoLocation = () => {
     setError(null)
     setLocation({
-      latitude: OFFICE.latitude + 0.0002,
-      longitude: OFFICE.longitude + 0.0002,
+      latitude: DEMO_LAT + 0.0002,
+      longitude: DEMO_LNG + 0.0002,
       accuracy: 15,
       source: 'demo',
     })
@@ -104,7 +115,8 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
         accuracy: location?.accuracy,
         qrToken,
       })
-      const near = `${formatDistance(distanceM)} from ${OFFICE.name}`
+      const dist = record.distanceM ?? distanceM
+      const near = dist != null ? `${formatDistance(dist)} from ${USE_BACKEND ? 'your workplace' : OFFICE.name}` : 'location verified'
       await onSuccess(
         action === 'check-in'
           ? `Checked in at ${formatClock(record.checkInAt)} · ${statusLabel(record.status)} · ${near}.`
@@ -153,7 +165,9 @@ function CheckPanel({ userId, action, onClose, onSuccess }) {
             {location && (
               <p className={`emp-alert ${inside ? 'emp-alert-success' : 'emp-alert-warn'}`} role="status">
                 {inside
-                  ? `Location ready · ${formatDistance(distanceM)} from ${OFFICE.name}`
+                  ? USE_BACKEND
+                    ? 'Location ready · the server will verify the distance'
+                    : `Location ready · ${formatDistance(distanceM)} from ${OFFICE.name}`
                   : `You are ${formatDistance(distanceM)} from ${OFFICE.name}. Move within ${OFFICE.radiusM} m to ${action === 'check-in' ? 'check in' : 'check out'}.`}
                 <span className="emp-alert-meta">
                   {location.source === 'demo' ? 'Demo location' : 'GPS'} · accuracy ±{location.accuracy} m

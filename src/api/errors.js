@@ -45,15 +45,22 @@ export function toAppError(error) {
   if (error && error.isAppError) return error;
 
   // Axios: الـ Backend رد بـ status
+  // الباك أحيانًا بيرد بـ { message, errorCode } وأحيانًا بنص بس (BadRequest("...")).
   if (error && error.response) {
     const { status, data } = error.response;
-    const code = (data && data.code) || (status >= 500 ? 'SERVER_ERROR' : `HTTP_${status}`);
+    const body = data && typeof data === 'object' ? data : {};
+    const text = typeof data === 'string' && data ? data : body.message || body.title;
+    const code =
+      body.code ||
+      body.errorCode ||
+      (status === 403 ? 'FORBIDDEN' : status >= 500 ? 'SERVER_ERROR' : `HTTP_${status}`);
     return {
       isAppError: true,
       code,
       status,
-      message: ERROR_MESSAGES[code] || (data && data.message) || ERROR_MESSAGES.UNKNOWN,
-      fieldErrors: data && data.fieldErrors,
+      message: ERROR_MESSAGES[code] || text || ERROR_MESSAGES.UNKNOWN,
+      fieldErrors: body.fieldErrors,
+      details: body, // باقي حقول الرد (distanceMeters, accuracyMeters, ...)
     };
   }
 

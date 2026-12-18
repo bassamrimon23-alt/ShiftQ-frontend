@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { getUpcomingShifts } from '../../services/attendanceService'
 import { useAttendanceData } from './useAttendanceData'
+import { usePointsData } from './usePointsData'
 import { useNow } from './useNow'
 import { formatShiftDay, greeting } from './format'
 import AttendanceStatusCard from './components/AttendanceStatusCard'
@@ -10,6 +11,7 @@ import './components/employee.css'
 function EmployeeDashboard() {
   const { user } = useAuth()
   const { loading, today, shift, history, summary } = useAttendanceData(user.id)
+  const points = usePointsData(user.id).data
   const now = useNow(60000)
   const date = new Date(now)
 
@@ -55,7 +57,7 @@ function EmployeeDashboard() {
         </section>
       </div>
 
-      {/* Leave and reward values are demo data; "This month" and "Next shift" come from attendance. */}
+      {/* Annual leave is demo data (no leave API in this task); the reward balance comes from the points data; "This month" and "Next shift" come from attendance. */}
       <section className="emp-card emp-strip" aria-label="Summary">
         <div>
           <p className="emp-strip-label">Annual leave</p>
@@ -64,8 +66,10 @@ function EmployeeDashboard() {
         </div>
         <div>
           <p className="emp-strip-label">Reward balance</p>
-          <p className="emp-strip-value">120 pts</p>
-          <p className="emp-strip-caption emp-green">+20 earned this month</p>
+          <p className="emp-strip-value">{points ? `${points.balances.green} pts` : '—'}</p>
+          <p className="emp-strip-caption emp-green">
+            {points ? `+${points.earnedThisMonth} earned this month` : ' '}
+          </p>
         </div>
         <div>
           <p className="emp-strip-label">This month</p>

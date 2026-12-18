@@ -60,7 +60,7 @@ function Rewards() {
             <StreakCard streak={data.streak} />
           </div>
           <RewardsCatalog rewards={data.rewards} balance={data.balances.green} onRedeem={redeem} />
-          <RewardRequests requests={data.requests} onCancel={cancel} />
+          <RewardRequests requests={data.requests} onCancel={data.canCancel ? cancel : undefined} />
           <PointsActivity activity={data.activity} />
         </>
       )}

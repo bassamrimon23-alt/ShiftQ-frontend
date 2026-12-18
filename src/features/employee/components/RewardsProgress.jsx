@@ -49,12 +49,11 @@ function RewardsProgress({ data }) {
       <details className="emp-rules">
         <summary>How points work</summary>
         <ul>
-          <li><span className="emp-dot emp-dot-green" /> Early check-in: +{POINTS_RULES.early.points} Green</li>
           <li><span className="emp-dot emp-dot-green" /> On-time check-in: +{POINTS_RULES.onTime.points} Green</li>
           <li><span className="emp-dot emp-dot-green" /> Every {POINTS_RULES.streak.every}-day streak: +{POINTS_RULES.streak.points} Green</li>
-          <li><span className="emp-dot emp-dot-green" /> Perfect month: +{POINTS_RULES.perfectMonth.points} Green</li>
-          <li><span className="emp-dot emp-dot-red" /> Late check-in: +{POINTS_RULES.late.points} Red</li>
-          <li><span className="emp-dot emp-dot-black" /> Unexcused absence: +{POINTS_RULES.absent.points} Black</li>
+          <li><span className="emp-dot emp-dot-red" /> Late check-in: {POINTS_RULES.late.points} Red</li>
+          <li><span className="emp-dot emp-dot-red" /> Missing check-out: {POINTS_RULES.missingCheckout.points} Red</li>
+          <li><span className="emp-dot emp-dot-black" /> Unexcused absence: {POINTS_RULES.absent.points} Black</li>
         </ul>
       </details>
     </section>

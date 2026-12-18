@@ -5,8 +5,8 @@ import './employee.css'
 
 // Attendance streak: current / best, the last days as dots, and progress to the next bonus.
 function StreakCard({ streak }) {
-  const every = POINTS_RULES.streak.every
-  const inCycle = streak ? streak.current % every : 0
+  const every = streak?.bonusEvery ?? POINTS_RULES.streak.every
+  const inCycle = streak ? every - streak.nextBonusIn : 0
   return (
     <section className="emp-card" aria-label="Attendance streak">
       <div className="emp-card-head">
@@ -34,10 +34,10 @@ function StreakCard({ streak }) {
               {streak.days.map((d) => (
                 <li
                   key={d.date}
-                  className={d.ok ? 'is-ok' : 'is-miss'}
-                  title={`${formatShortDate(d.date)} · ${d.ok ? 'kept the streak' : 'broke the streak'}`}
+                  className={`is-${d.state}`}
+                  title={`${formatShortDate(d.date)} · ${d.status}`}
                 >
-                  <span aria-hidden="true">{d.ok ? '✓' : '✕'}</span>
+                  <span aria-hidden="true">{d.state === 'ok' ? '✓' : d.state === 'miss' ? '✕' : '–'}</span>
                   <span className="emp-streak-date">{formatShortDate(d.date)}</span>
                 </li>
               ))}
@@ -46,7 +46,7 @@ function StreakCard({ streak }) {
 
           <div className="emp-progress-meta">
             <span>
-              Next bonus: +{POINTS_RULES.streak.points} Green at {streak.current - inCycle + every} days
+              Next bonus: +{POINTS_RULES.streak.points} Green every {every} days
             </span>
             <span className="emp-muted">
               {streak.nextBonusIn} {streak.nextBonusIn === 1 ? 'day' : 'days'} to go
