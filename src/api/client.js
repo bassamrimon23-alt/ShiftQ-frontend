@@ -2,13 +2,15 @@ import axios from 'axios';
 import { session } from './session';
 import { toAppError, makeAppError } from './errors';
 import { mockAdapter } from './mock/mockAdapter';
+import { USE_BACKEND } from './backend';
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 15000,
-  withCredentials: true, // عشان الـ refresh token (httpOnly cookie) يتبعت
+  // الباك الحقيقي مفيهوش refresh cookie، فمنفعّلش withCredentials (بيعمل مشاكل CORS)
+  withCredentials: !USE_BACKEND, // عشان الـ refresh token (httpOnly cookie) يتبعت
 });
 
 // ← السطر الوحيد اللي بيفرق بين Mock والـ Backend الحقيقي
@@ -48,7 +50,7 @@ client.interceptors.response.use(
     const config = error.config;
     const is401 = error.response && error.response.status === 401;
 
-    if (is401 && config && !config._retry && !config._skipRefresh) {
+    if (is401 && !USE_BACKEND && config && !config._retry && !config._skipRefresh) {
       config._retry = true;
       try {
         await refreshSession();

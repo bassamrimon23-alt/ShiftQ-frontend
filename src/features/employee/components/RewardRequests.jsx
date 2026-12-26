@@ -29,7 +29,7 @@ function RewardRequests({ requests, onCancel }) {
                 </span>
                 <span className="emp-row">
                   <span className={`emp-badge emp-badge-${s.tone}`}>{s.label}</span>
-                  {r.status === 'pending' && (
+                  {onCancel && r.status === 'pending' && (
                     <button type="button" className="emp-link" onClick={() => onCancel(r.id)}>
                       Cancel
                     </button>

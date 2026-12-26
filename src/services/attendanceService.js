@@ -9,19 +9,24 @@
 
 import * as local from './attendanceMock'
 import * as api from './attendanceApiAdapter'
+import * as backend from './attendanceBackendAdapter'
+import { USE_BACKEND } from '../api/backend'
 
-const impl = import.meta.env.VITE_ATTENDANCE_SOURCE === 'local' ? local : api
+// VITE_USE_BACKEND=true -> the real backend (attendanceBackendAdapter.js), whatever VITE_ATTENDANCE_SOURCE says.
+const impl = USE_BACKEND ? backend : import.meta.env.VITE_ATTENDANCE_SOURCE === 'local' ? local : api
 
 export {
   AttendanceError,
-  DEMO_QR_TOKEN,
   OFFICE,
   SHIFT,
   distanceMeters,
-  getDeviceId,
   getUpcomingShifts,
   toDateKey,
 } from './attendanceMock'
+
+// The backend still validates the QR and the device with fixed test values (AttendanceController, "Temporary").
+export const DEMO_QR_TOKEN = USE_BACKEND ? 'TEST-QR-001' : local.DEMO_QR_TOKEN
+export const getDeviceId = USE_BACKEND ? () => 'TEST-DEVICE-001' : local.getDeviceId
 
 export const getToday = impl.getToday
 export const getTodayOverview = impl.getTodayOverview // { today, shift }

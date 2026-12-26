@@ -1,4 +1,8 @@
+import { USE_BACKEND } from '../../../api/backend'
 import { OFFICE } from '../../../services/attendanceService'
+
+// With the real backend we don't know the branch name, only the distance the server measured.
+const PLACE = USE_BACKEND ? 'your workplace' : OFFICE.name
 
 // Every success / failure message of the GPS check-in flow lives here, so the wording is
 // easy to review and change. Each message has a title, a hint (what to do next) and whether
@@ -39,9 +43,9 @@ export const NO_INTERNET = {
   retry: true,
 }
 
-export const lowAccuracy = (accuracy) => ({
+export const lowAccuracy = (accuracy, max = OFFICE.maxAccuracyM) => ({
   title: 'Location accuracy is low. Please retry.',
-  hint: `Your GPS accuracy is ±${accuracy} m but ±${OFFICE.maxAccuracyM} m or better is needed. Move near a window or outdoors and retry.`,
+  hint: `Your GPS accuracy is ±${accuracy ?? '?'} m but ±${max ?? '?'} m or better is needed. Move near a window or outdoors and retry.`,
   retry: true,
 })
 
@@ -52,16 +56,18 @@ export function submitError(err, distanceM) {
     case 'no_location':
       return { title: 'Detect your location first', hint: 'Tap "Detect my location" in step 1.', retry: false }
     case 'low_accuracy':
-      return lowAccuracy('?')
-    case 'outside_area':
+      return lowAccuracy(err.accuracy, err.maxAccuracy)
+    case 'outside_area': {
+      const radius = err.allowedRadiusM ?? OFFICE.radiusM
       return {
         title: 'You are outside the allowed work area',
         hint:
           outside != null
-            ? `You are ${outside} m from ${OFFICE.name}. Move within ${OFFICE.radiusM} m and try again.`
-            : `Move within ${OFFICE.radiusM} m of ${OFFICE.name} and try again.`,
+            ? `You are ${outside} m from ${PLACE}. Move within ${radius} m and try again.`
+            : `Move within ${radius} m of ${PLACE} and try again.`,
         retry: true,
       }
+    }
     case 'invalid_qr':
       return { title: 'The QR code is invalid or expired', hint: 'Scan a fresh QR code from the office screen.', retry: false }
     case 'duplicate':
@@ -72,6 +78,16 @@ export function submitError(err, distanceM) {
       return { title: 'Unknown device', hint: 'This device is not registered. Ask HR to verify it.', retry: false }
     case 'no_shift':
       return { title: 'No shift assigned', hint: 'Please contact HR.', retry: false }
+    case 'outside_shift':
+      return { title: 'Check-in is outside your scheduled shift', hint: 'You can only check in during your shift hours.', retry: false }
+    case 'already_checked_out':
+      return { title: 'You already checked out', hint: 'Only one check-out per shift is allowed.', retry: false }
+    case 'needs_correction':
+      return { title: 'This record is too old to close', hint: 'Send an attendance correction request instead.', retry: false }
+    case 'forbidden':
+      return { title: "This account can't use attendance", hint: 'Sign in with an employee account.', retry: false }
+    case 'busy':
+      return { title: 'The server is busy', hint: 'Please try again in a moment.', retry: true }
     case 'no_internet':
       return NO_INTERNET
     case 'timeout':

@@ -53,7 +53,7 @@ function RewardsCatalog({ rewards, balance, onRedeem }) {
           <li key={r.id} className={`emp-reward ${r.canRedeem ? 'is-ready' : ''}`}>
             <div className="emp-reward-top">
               <h3>{r.name}</h3>
-              <span className="emp-badge emp-badge-gray">{r.type}</span>
+              {r.type && <span className="emp-badge emp-badge-gray">{r.type}</span>}
             </div>
             <p className="emp-muted">{r.description}</p>
             <div className="emp-reward-cost">{r.pointsRequired} points</div>
